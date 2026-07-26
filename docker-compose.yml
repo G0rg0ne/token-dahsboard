@@ -20,8 +20,10 @@ services:
       OMNIGENT_CHAT_DB: /omnigent/chat.db
       DATABASE_URL: postgresql://omnigent:${POSTGRES_PASSWORD:-omnigent}@postgres:5432/omnigent_usage
       SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-30}
+      PRICING_FILE: /app/pricing.yaml
     volumes:
       - ${OMNIGENT_DIR:-${HOME}/.omnigent}:/omnigent:ro
+      - ./pricing.yaml:/app/pricing.yaml:ro
     depends_on:
       postgres:
         condition: service_healthy

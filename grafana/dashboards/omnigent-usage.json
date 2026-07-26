@@ -73,7 +73,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Known cost",
+      "title": "Cost",
       "datasource": { "type": "postgres", "uid": "omnigent_usage" },
       "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
       "fieldConfig": {
@@ -99,7 +99,7 @@
           "refId": "A",
           "datasource": { "type": "postgres", "uid": "omnigent_usage" },
           "format": "table",
-          "rawSql": "SELECT SUM(total_cost_usd) FROM session_usage WHERE total_cost_usd IS NOT NULL",
+          "rawSql": "SELECT SUM(display_cost_usd) FROM session_usage WHERE display_cost_usd IS NOT NULL",
           "rawQuery": true
         }
       ]
@@ -139,7 +139,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Daily tokens & known cost",
+      "title": "Daily tokens & cost",
       "datasource": { "type": "postgres", "uid": "omnigent_usage" },
       "gridPos": { "x": 0, "y": 4, "w": 24, "h": 8 },
       "fieldConfig": {
@@ -157,7 +157,7 @@
         },
         "overrides": [
           {
-            "matcher": { "id": "byName", "options": "known_cost" },
+            "matcher": { "id": "byName", "options": "cost" },
             "properties": [
               { "id": "unit", "value": "currencyUSD" },
               { "id": "custom.axisPlacement", "value": "right" }
@@ -175,7 +175,7 @@
           "datasource": { "type": "postgres", "uid": "omnigent_usage" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT day::timestamp AS time, total_tokens AS tokens, NULLIF(total_cost_usd, 0) AS known_cost FROM usage_daily WHERE day BETWEEN $__timeFrom()::date AND $__timeTo()::date ORDER BY 1"
+          "rawSql": "SELECT day::timestamp AS time, total_tokens AS tokens, total_cost_usd AS cost FROM usage_daily WHERE day BETWEEN $__timeFrom()::date AND $__timeTo()::date ORDER BY 1"
         }
       ]
     },
@@ -201,7 +201,7 @@
             "properties": [{ "id": "unit", "value": "dateTimeAsIso" }]
           },
           {
-            "matcher": { "id": "byName", "options": "total_cost_usd" },
+            "matcher": { "id": "byName", "options": "display_cost_usd" },
             "properties": [{ "id": "unit", "value": "currencyUSD" }]
           }
         ]
@@ -217,7 +217,7 @@
           "datasource": { "type": "postgres", "uid": "omnigent_usage" },
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT s.title, s.agent_name, s.status, s.updated_at, u.input_tokens, u.output_tokens, u.cache_read_input_tokens, u.total_tokens, u.total_cost_usd FROM sessions s JOIN session_usage u ON u.session_id = s.session_id ORDER BY s.updated_at DESC"
+          "rawSql": "SELECT s.title, s.agent_name, s.status, s.updated_at, u.input_tokens, u.output_tokens, u.cache_read_input_tokens, u.total_tokens, u.display_cost_usd, u.cost_source FROM sessions s JOIN session_usage u ON u.session_id = s.session_id ORDER BY s.updated_at DESC"
         }
       ]
     }

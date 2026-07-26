@@ -1,0 +1,15 @@
+# Per-agent USD rates for estimated cost when Omnigent omits total_cost_usd.
+# Edit these values to match your assumptions, then restart usage-sync:
+#   docker compose restart usage-sync
+#
+# Units: USD per 1,000,000 tokens.
+
+agents:
+  cursor-native-ui:
+    input_per_million_usd: 3.00
+    output_per_million_usd: 15.00
+    cache_read_per_million_usd: 0.30
+  default:
+    input_per_million_usd: 3.00
+    output_per_million_usd: 15.00
+    cache_read_per_million_usd: 0.30

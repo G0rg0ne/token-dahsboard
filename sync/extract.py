@@ -27,6 +27,8 @@ class SessionRow:
     cache_read_input_tokens: int
     total_tokens: int
     total_cost_usd: float | None
+    display_cost_usd: float | None = None
+    cost_source: str = "none"
 
 
 def _hex_id(value: bytes | None) -> str | None:

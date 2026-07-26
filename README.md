@@ -1,12 +1,15 @@
 # Omnigent Usage Dashboard
 
-Local Docker Compose stack that reads your Omnigent chat history and shows token usage (and cost, when Omnigent records it) in Grafana.
+Local Docker Compose stack that reads your Omnigent chat history and shows token usage and cost in Grafana. When Omnigent omits USD cost (common for Cursor), the sync estimates cost from an editable per-agent price table.
 
 ## Purpose
 
 Omnigent stores per-session token counts in a compressed blob inside `~/.omnigent/chat.db`. This project syncs that data into Postgres on a ~30s interval and serves a pre-provisioned Grafana dashboard with overview stats, daily trends, and a per-session table.
 
-See the full design spec: [docs/superpowers/specs/2026-07-26-omnigent-usage-dashboard-design.md](docs/superpowers/specs/2026-07-26-omnigent-usage-dashboard-design.md).
+Design specs:
+
+- [Usage dashboard](docs/superpowers/specs/2026-07-26-omnigent-usage-dashboard-design.md)
+- [Cost estimation](docs/superpowers/specs/2026-07-26-cost-estimation-design.md)
 
 ## Prerequisites
 
@@ -27,15 +30,15 @@ See the full design spec: [docs/superpowers/specs/2026-07-26-omnigent-usage-dash
    OMNIGENT_DIR=/home/your-user/.omnigent
    ```
 
-   Other defaults (optional):
+3. (Optional) Edit [`pricing.yaml`](pricing.yaml) — USD per 1M tokens by Omnigent agent name (`cursor-native-ui`, plus a `default` fallback).
 
-   | Variable | Default | Description |
-   |----------|---------|-------------|
-   | `POSTGRES_PASSWORD` | `omnigent` | Postgres password (internal) |
-   | `SYNC_INTERVAL_SECONDS` | `30` | How often usage-sync polls Omnigent |
-   | `GRAFANA_PORT` | `3000` | Host port for Grafana |
-   | `GRAFANA_ADMIN_USER` | `admin` | Grafana admin username |
-   | `GRAFANA_ADMIN_PASSWORD` | `admin` | Grafana admin password |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `POSTGRES_PASSWORD` | `omnigent` | Postgres password (internal) |
+| `SYNC_INTERVAL_SECONDS` | `30` | How often usage-sync polls Omnigent |
+| `GRAFANA_PORT` | `3000` | Host port for Grafana |
+| `GRAFANA_ADMIN_USER` | `admin` | Grafana admin username |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Grafana admin password |
 
 ## Run
 
@@ -45,7 +48,11 @@ docker compose up -d --build
 
 Open Grafana at [http://localhost:3000](http://localhost:3000) (default login: `admin` / `admin`).
 
-The **Omnigent Usage** dashboard is auto-provisioned. Postgres is Compose-internal only (not published to the host).
+After changing `pricing.yaml`:
+
+```bash
+docker compose restart usage-sync
+```
 
 Stop the stack:
 
@@ -59,14 +66,14 @@ docker compose down
 |-------|---------|
 | **Sessions** | Count of synced Omnigent sessions |
 | **Total tokens** | Sum of `total_tokens` across all sessions |
-| **Known cost** | Sum of recorded `total_cost_usd` values (null session costs excluded; panel empty when none recorded; no estimates) |
+| **Cost** | Sum of `display_cost_usd` (Omnigent actual when present, else estimate) |
 | **Tokens today** | Tokens attributed to the current UTC day |
-| **Daily tokens & known cost** | Time series of daily rollups from `usage_daily` |
-| **Sessions** (table) | Per-session title, agent, status, timestamps, token breakdown, and cost |
+| **Daily tokens & cost** | Time series of daily rollups |
+| **Sessions** (table) | Per-session tokens, `display_cost_usd`, and `cost_source` (`actual` / `estimated` / `none`) |
 
-**Tokens** are always shown. **Cost** (stat and table) is blank when Omnigent did not store `total_cost_usd` for that session or when no sessions have recorded costs.
+**Agent column** shows the Omnigent harness (e.g. `cursor-native-ui`). Cursor often reports model as `default` only — real model slugs are usually not in `chat.db`.
 
-Daily attribution uses each session's UTC `updated_at` date (not local timezone).
+Daily attribution uses each session's UTC `updated_at` date.
 
 ## Tests
 
@@ -81,8 +88,5 @@ PYTHONPATH=. pytest -v
 
 ```
 ~/.omnigent/chat.db  --(ro)-->  usage-sync  -->  Postgres  -->  Grafana
+pricing.yaml         --(ro)-->     ^
 ```
-
-- **usage-sync** — Python sidecar: reads SQLite, decodes zstd session blobs, upserts Postgres
-- **postgres** — relational store for Grafana SQL queries
-- **grafana** — provisioned Postgres datasource and dashboard

@@ -5,6 +5,7 @@ from pathlib import Path
 import psycopg
 
 from sync.extract import SessionRow
+from sync.pricing import PricingTable, apply_display_costs
 
 _SCHEMA = Path(__file__).with_name("schema.sql").read_text()
 
@@ -48,14 +49,16 @@ def upsert_sessions(conn: psycopg.Connection, rows: list[SessionRow]) -> None:
                 INSERT INTO session_usage (
                   session_id, input_tokens, output_tokens,
                   cache_read_input_tokens, total_tokens, total_cost_usd,
-                  synced_at
-                ) VALUES (%s,%s,%s,%s,%s,%s,NOW())
+                  display_cost_usd, cost_source, synced_at
+                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,NOW())
                 ON CONFLICT (session_id) DO UPDATE SET
                   input_tokens = EXCLUDED.input_tokens,
                   output_tokens = EXCLUDED.output_tokens,
                   cache_read_input_tokens = EXCLUDED.cache_read_input_tokens,
                   total_tokens = EXCLUDED.total_tokens,
                   total_cost_usd = EXCLUDED.total_cost_usd,
+                  display_cost_usd = EXCLUDED.display_cost_usd,
+                  cost_source = EXCLUDED.cost_source,
                   synced_at = NOW()
                 """,
                 (
@@ -65,6 +68,8 @@ def upsert_sessions(conn: psycopg.Connection, rows: list[SessionRow]) -> None:
                     row.cache_read_input_tokens,
                     row.total_tokens,
                     row.total_cost_usd,
+                    row.display_cost_usd,
+                    row.cost_source,
                 ),
             )
 
@@ -83,7 +88,7 @@ def rebuild_usage_daily(conn: psycopg.Connection) -> None:
               COALESCE(SUM(u.input_tokens), 0),
               COALESCE(SUM(u.output_tokens), 0),
               COALESCE(SUM(u.total_tokens), 0),
-              SUM(u.total_cost_usd),
+              SUM(u.display_cost_usd),
               COUNT(*)
             FROM sessions s
             JOIN session_usage u ON u.session_id = s.session_id
@@ -92,6 +97,12 @@ def rebuild_usage_daily(conn: psycopg.Connection) -> None:
         )
 
 
-def sync_all(conn: psycopg.Connection, rows: list[SessionRow]) -> None:
+def sync_all(
+    conn: psycopg.Connection,
+    rows: list[SessionRow],
+    pricing: PricingTable | None = None,
+) -> None:
+    if pricing is not None:
+        apply_display_costs(rows, pricing)
     upsert_sessions(conn, rows)
     rebuild_usage_daily(conn)
