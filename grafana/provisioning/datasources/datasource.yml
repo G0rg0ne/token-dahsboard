@@ -1,0 +1,16 @@
+apiVersion: 1
+
+datasources:
+  - name: Omnigent Usage
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: omnigent
+    secureJsonData:
+      password: $POSTGRES_PASSWORD
+    jsonData:
+      database: omnigent_usage
+      sslmode: disable
+      postgresVersion: 1600
+    isDefault: true
+    editable: false
