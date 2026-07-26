@@ -38,9 +38,43 @@ def test_decode_valid_usage():
 
 
 def test_decode_with_cost():
-    blob = _frame({"input_tokens": 1, "output_tokens": 1, "total_tokens": 2, "total_cost_usd": 0.05})
+    blob = _frame(
+        {
+            "input_tokens": 1,
+            "output_tokens": 1,
+            "cache_read_input_tokens": 0,
+            "total_tokens": 2,
+            "total_cost_usd": 0.05,
+        }
+    )
     out = decode_session_usage(blob)
     assert out["total_cost_usd"] == 0.05
+
+
+def test_decode_missing_required_field_raises():
+    blob = _frame({})
+    try:
+        decode_session_usage(blob)
+        assert False, "expected ValueError"
+    except ValueError as exc:
+        assert "missing required field" in str(exc)
+
+
+def test_decode_non_numeric_cost_raises():
+    blob = _frame(
+        {
+            "input_tokens": 1,
+            "output_tokens": 1,
+            "cache_read_input_tokens": 0,
+            "total_tokens": 2,
+            "total_cost_usd": "unknown",
+        }
+    )
+    try:
+        decode_session_usage(blob)
+        assert False, "expected ValueError"
+    except ValueError as exc:
+        assert "total_cost_usd" in str(exc)
 
 
 def test_decode_invalid_raises():
