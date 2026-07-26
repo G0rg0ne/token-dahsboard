@@ -24,6 +24,6 @@ CREATE TABLE IF NOT EXISTS usage_daily (
   input_tokens BIGINT NOT NULL DEFAULT 0,
   output_tokens BIGINT NOT NULL DEFAULT 0,
   total_tokens BIGINT NOT NULL DEFAULT 0,
-  total_cost_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+  total_cost_usd DOUBLE PRECISION,
   session_count BIGINT NOT NULL DEFAULT 0
 );

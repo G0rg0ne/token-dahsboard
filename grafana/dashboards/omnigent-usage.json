@@ -175,7 +175,7 @@
           "datasource": { "type": "postgres", "uid": "omnigent_usage" },
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "SELECT day::timestamp AS time, total_tokens AS tokens, total_cost_usd AS known_cost FROM usage_daily WHERE day BETWEEN $__timeFrom()::date AND $__timeTo()::date ORDER BY 1"
+          "rawSql": "SELECT day::timestamp AS time, total_tokens AS tokens, NULLIF(total_cost_usd, 0) AS known_cost FROM usage_daily WHERE day BETWEEN $__timeFrom()::date AND $__timeTo()::date ORDER BY 1"
         }
       ]
     },

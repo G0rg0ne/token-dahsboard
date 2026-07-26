@@ -83,7 +83,7 @@ def rebuild_usage_daily(conn: psycopg.Connection) -> None:
               COALESCE(SUM(u.input_tokens), 0),
               COALESCE(SUM(u.output_tokens), 0),
               COALESCE(SUM(u.total_tokens), 0),
-              COALESCE(SUM(u.total_cost_usd), 0),
+              SUM(u.total_cost_usd),
               COUNT(*)
             FROM sessions s
             JOIN session_usage u ON u.session_id = s.session_id
