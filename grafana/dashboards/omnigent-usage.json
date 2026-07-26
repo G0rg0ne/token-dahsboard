@@ -99,7 +99,7 @@
           "refId": "A",
           "datasource": { "type": "postgres", "uid": "omnigent_usage" },
           "format": "table",
-          "rawSql": "SELECT COALESCE(SUM(total_cost_usd),0) FROM session_usage WHERE total_cost_usd IS NOT NULL",
+          "rawSql": "SELECT SUM(total_cost_usd) FROM session_usage WHERE total_cost_usd IS NOT NULL",
           "rawQuery": true
         }
       ]

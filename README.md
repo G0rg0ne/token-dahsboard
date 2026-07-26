@@ -59,12 +59,12 @@ docker compose down
 |-------|---------|
 | **Sessions** | Count of synced Omnigent sessions |
 | **Total tokens** | Sum of `total_tokens` across all sessions |
-| **Known cost** | Sum of `total_cost_usd` where Omnigent recorded a cost (null costs are excluded; no estimates) |
+| **Known cost** | Sum of recorded `total_cost_usd` values (null session costs excluded; panel empty when none recorded; no estimates) |
 | **Tokens today** | Tokens attributed to the current UTC day |
 | **Daily tokens & known cost** | Time series of daily rollups from `usage_daily` |
 | **Sessions** (table) | Per-session title, agent, status, timestamps, token breakdown, and cost |
 
-**Tokens** are always shown. **Cost** appears only when Omnigent stored `total_cost_usd` for that session.
+**Tokens** are always shown. **Cost** (stat and table) is blank when Omnigent did not store `total_cost_usd` for that session or when no sessions have recorded costs.
 
 Daily attribution uses each session's UTC `updated_at` date (not local timezone).
 
